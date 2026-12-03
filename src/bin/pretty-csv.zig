@@ -1,8 +1,9 @@
 //! pretty-csv: Pretty-print CSV files as aligned tables.
 
 const std = @import("std");
+const stdgo = @import("stdgo");
+const csv = stdgo.encoding.csv;
 const zigcli = @import("zigcli");
-const csv = zigcli.csv;
 const structargs = zigcli.structargs;
 const pt = zigcli.pretty_table;
 const util = @import("util.zig");
@@ -69,43 +70,62 @@ pub fn main(init: std.process.Init) !void {
     const max_bytes: usize =
         @as(usize, opt.options.@"max-size") * 1024 * 1024;
 
-    const input = if (opt.positional_arguments.len > 0)
-        try std.Io.Dir.cwd().readFileAlloc(
-            init.io,
-            opt.positional_arguments[0],
-            allocator,
-            .limited(max_bytes),
-        )
-    else blk: {
-        var stdin_reader = std.Io.File.stdin().reader(init.io, &.{});
-        break :blk try stdin_reader.interface.allocRemaining(allocator, .limited(max_bytes));
-    };
-    defer allocator.free(input);
+    var read_buf: [8192]u8 = undefined;
+    var opened_file: ?std.Io.File = null;
+    defer if (opened_file) |f| f.close(init.io);
 
-    var document = try csv.parseDocument(allocator, input, .{
-        .delimiter = delim,
-    });
-    defer document.deinit(allocator);
-    if (document.rows.len == 0 or document.num_cols == 0) return;
+    var file_reader = if (opt.positional_arguments.len > 0) blk: {
+        const f = try std.Io.Dir.cwd().openFile(init.io, opt.positional_arguments[0], .{});
+        opened_file = f;
+        break :blk f.reader(init.io, &read_buf);
+    } else std.Io.File.stdin().reader(init.io, &read_buf);
+
+    var csv_reader = csv.Reader.init(&file_reader.interface);
+    defer csv_reader.deinit();
+    csv_reader.comma = delim;
+
+    var rows: std.ArrayList([]const []const u8) = .empty;
+    defer {
+        for (rows.items) |r| csv.freeRecord(allocator, r);
+        rows.deinit(allocator);
+    }
+
+    var total_bytes: usize = 0;
+    while (try csv_reader.read(allocator)) |row| {
+        if (row.len == 0) {
+            csv.freeRecord(allocator, row);
+            continue;
+        }
+        for (row) |field| total_bytes += field.len;
+        if (total_bytes > max_bytes) {
+            csv.freeRecord(allocator, row);
+            return error.StreamTooLong;
+        }
+        try rows.append(allocator, row);
+    }
+    if (rows.items.len == 0) return;
+
+    const num_cols = rows.items[0].len;
+    if (num_cols == 0) return;
 
     // Parse --columns filter.
     const col_filter = try parseColFilter(
         allocator,
         opt.options.columns,
-        document.num_cols,
+        num_cols,
     );
     defer if (col_filter) |f| allocator.free(f);
     const right_filter = try parseColFilter(
         allocator,
         opt.options.@"right-columns",
-        document.num_cols,
+        num_cols,
     );
     defer if (right_filter) |f| allocator.free(f);
 
     const display_cols = if (col_filter) |f|
         f.len
     else
-        document.num_cols;
+        num_cols;
 
     const stdout = std.Io.File.stdout();
     var output_buf: [8192]u8 = undefined;
@@ -137,18 +157,16 @@ pub fn main(init: std.process.Init) !void {
 
     const data_start: usize =
         if (opt.options.@"no-header") 0 else 1;
-    if (!opt.options.@"no-header" and
-        document.rows.len > 0)
-    {
+    if (!opt.options.@"no-header") {
         try table.setHeader(
             filterRow(
-                document.rows[0],
+                rows.items[0],
                 col_filter,
                 filter_buf,
             ),
         );
     }
-    for (document.rows[data_start..]) |row| {
+    for (rows.items[data_start..]) |row| {
         try table.addRow(
             filterRow(row, col_filter, filter_buf),
         );

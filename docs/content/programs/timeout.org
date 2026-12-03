@@ -5,7 +5,7 @@
 #+DESCRIPTION: Run a command with bounded time
 
 #+begin_example
-timeout SECONDS COMMAND [ARG]...
+timeout DURATION COMMAND [ARG]...
 #+end_example
 
 Start a command, and kill it if the specified timeout expires.

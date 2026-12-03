@@ -8,5 +8,10 @@
         "build.zig",
         "build.zig.zon",
     },
-    .dependencies = .{},
+    .dependencies = .{
+        .stdgo = .{
+            .url = "git+https://github.com/jiacai2050/stdgo.git#c0fd252ce9f3e0a7efcbfe1606530cd05fa42843",
+            .hash = "stdgo-0.2.0-dev--Js0jR3yGwC79GSDUhilxgWpxRZFl42y2dUpl6kE_OwB",
+        },
+    },
 }

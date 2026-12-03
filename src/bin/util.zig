@@ -1,4 +1,5 @@
 const std = @import("std");
+const stdgo = @import("stdgo");
 const info = @import("build_info");
 const builtin = @import("builtin");
 const native_os = builtin.os.tag;
@@ -137,4 +138,36 @@ pub fn checkCErr(ret: isize) !isize {
     }
 
     return ret;
+}
+
+/// Parses either a plain non-negative integer number of seconds (e.g. "5") or a
+/// non-negative Go duration string (e.g. "500ms", "1m30s").
+pub fn parseDurationFlexible(s: []const u8) !stdgo.time.Duration {
+    const dur: stdgo.time.Duration = if (std.fmt.parseInt(i64, s, 10)) |secs| blk: {
+        const ns = try std.math.mul(i64, secs, std.time.ns_per_s);
+        break :blk @fromBackingInt(ns);
+    } else |_| try stdgo.time.parseDuration(s);
+
+    if (@backingInt(dur) < 0) return error.InvalidDuration;
+    return dur;
+}
+
+test "parseDurationFlexible" {
+    // Verify integer seconds, Go duration strings, and rejection of negative/invalid inputs.
+    const testing = std.testing;
+    try testing.expectEqual(
+        @as(i64, 5 * std.time.ns_per_s),
+        @backingInt(try parseDurationFlexible("5")),
+    );
+    try testing.expectEqual(
+        @as(i64, 500 * std.time.ns_per_ms),
+        @backingInt(try parseDurationFlexible("500ms")),
+    );
+    try testing.expectEqual(
+        @as(i64, 90 * std.time.ns_per_s),
+        @backingInt(try parseDurationFlexible("1m30s")),
+    );
+    try testing.expectError(error.InvalidDuration, parseDurationFlexible("-5"));
+    try testing.expectError(error.InvalidDuration, parseDurationFlexible("-1s"));
+    try testing.expectError(error.InvalidDuration, parseDurationFlexible("invalid"));
 }

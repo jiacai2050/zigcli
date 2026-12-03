@@ -50,11 +50,21 @@ fn addModules(
     optimize: std.builtin.OptimizeMode,
     all_tests: *Step,
 ) !void {
-    // 1. Add zigcli module.
+    // 1. Add stdgo dependency and zigcli module.
+    const stdgo_dep = b.dependency("stdgo", .{
+        .target = target,
+        .optimize = optimize,
+    });
+    const stdgo_mod = stdgo_dep.module("stdgo");
+    try b.modules.put(b.allocator, "stdgo", stdgo_mod);
+
     const zigcli = b.addModule("zigcli", .{
         .root_source_file = b.path("src/lib.zig"),
         .target = target,
         .optimize = optimize,
+        .imports = &.{
+            .{ .name = "stdgo", .module = stdgo_mod },
+        },
     });
 
     const doc_obj = b.addObject(.{
@@ -102,6 +112,9 @@ fn addModules(
         .root_module = b.createModule(.{
             .root_source_file = b.path("src/lib.zig"),
             .target = target,
+            .imports = &.{
+                .{ .name = "stdgo", .module = stdgo_mod },
+            },
         }),
     });
     const test_step = b.step("test-zigcli", "Run zigcli module tests");
@@ -211,6 +224,7 @@ fn buildTestStep(
     });
     test_compile_step.root_module.addImport("zigcli", b.modules.get("zigcli").?);
     test_compile_step.root_module.addImport("build_info", b.modules.get("build_info").?);
+    test_compile_step.root_module.addImport("stdgo", b.modules.get("stdgo").?);
     configureCompileStep(b, test_compile_step, source_name, optimize, target);
     const test_step = b.step("test-" ++ source_name, "Run " ++ source_name ++ " tests");
     // Build test artifacts through addRunArtifact because Zig does not expose a direct test step.

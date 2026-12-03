@@ -15,7 +15,7 @@
 
  OPTIONS:
   -m, --max INTEGER                Max times to repeat
-  -i, --interval INTEGER           Pause interval(in seconds) between repeats
+  -i, --interval STRING            Pause interval between repeats (e.g. 5, 500ms, 1m30s)
   -v, --version                    Print version
   -h, --help                       Print help information
 #+end_example
