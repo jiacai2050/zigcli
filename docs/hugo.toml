@@ -15,7 +15,7 @@ offlineSearch = true
 [module]
 # proxy = "https://goproxy.cn,direct"
 [[module.imports]]
-path = "github.com/google/docsy"
+path = "github.com/docsy/docsy/theme"
 
 [params.ui]
 navbar_logo = true

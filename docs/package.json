@@ -1,0 +1,13 @@
+{
+  "scripts": {
+    "hugo": "hugo"
+  },
+  "devDependencies": {
+    "autoprefixer": "^10.7.1",
+    "postcss-cli": "^12.0.0",
+    "sass-embedded": "1.106.1"
+  },
+  "workspaces": [
+    "packages/hugoautogen"
+  ]
+}

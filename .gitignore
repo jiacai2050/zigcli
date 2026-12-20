@@ -8,3 +8,4 @@ docs/public
 docs/static/apidocs/
 README.md
 /.kiro
+node_modules

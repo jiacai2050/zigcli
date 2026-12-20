@@ -1,6 +1,6 @@
 #+TITLE: Packages
 #+DATE: 2024-08-17T17:58:01+0800
-#+LASTMOD: 2026-04-17T11:57:29+0800
+#+LASTMOD: 2026-12-20T13:17:24+0800
 #+WEIGHT: 10
 #+TYPE: docs
 
@@ -9,6 +9,6 @@
 The reusable packages are documented in two complementary forms:
 
 - the handwritten package guides in this section
-- the generated API documentation at [[https://zigcli.liujiacai.net/apidocs/][apidocs]]
+- the generated API documentation at [[https://jiacai2050.github.io/zigcli/apidocs/][apidocs]]
 
 The generated API docs cover the =zigcli= root module and the exported packages:
