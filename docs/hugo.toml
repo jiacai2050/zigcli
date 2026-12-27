@@ -1,16 +1,22 @@
 baseURL = 'https://jiacai2050.github.io/zigcli/'
-languageCode = 'en-us'
+locale = 'en-us'
 title = 'Zigcli'
 enableGitInfo = true
-copyright = """
-&copy; 2023-2026 Jiacai Liu. Built with <a href="https://gohugo.io/">Hugo</a> using <a href="https://www.docsy.dev/">docsy theme</a> <br>
-<a href="https://github.com/jiacai2050/zigcli">Source Code</a>
-"""
 
 [params]
 github_repo = 'https://github.com/jiacai2050/zigcli'
 github_subdir = 'docs'
 offlineSearch = true
+
+[params.copyright]
+  from_year = 2023
+  to_year = "present"
+  authors = "[Jiacai Liu](https://jiacai2050.github.io/)"
+
+[params.ui.feedback]
+enable = true
+yes = 'Glad to hear it! Please <a href="https://github.com/jiacai2050/zigcli/issues/new">tell us how we can improve</a>.'
+no = 'Sorry to hear that. Please <a href="https://github.com/jiacai2050/zigcli/issues/new">tell us how we can improve</a>.'
 
 [module]
 # proxy = "https://goproxy.cn,direct"
@@ -33,3 +39,8 @@ showLightDarkModeMenu = true
 
 [security]
   allowContent = ['! ^text/html$', '^text/org$', '^text/markdown$']
+
+[outputs]
+  home = [ "HTML", "markdown", "LLMS" ]
+  page = [ "HTML", "markdown" ]
+  section = [ "HTML", "RSS", "print", "markdown" ]
